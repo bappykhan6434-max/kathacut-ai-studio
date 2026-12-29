@@ -8,12 +8,18 @@ $ErrLog = Join-Path $StateRoot 'server-error.log'
 $InstallLog = Join-Path $StateRoot 'install.log'
 $Url = 'http://localhost:5173'
 $HealthUrl = 'http://localhost:3001/api/health'
-function Test-KathaCutReady {
+function Test-PortReady([int]$Port) {
+  $client = New-Object System.Net.Sockets.TcpClient
   try {
-    $health = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 3
-    $page = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3
-    return ($health.ok -eq $true -and $page.StatusCode -eq 200)
+    $async = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+    if (-not $async.AsyncWaitHandle.WaitOne(1500, $false)) { return $false }
+    $client.EndConnect($async)
+    return $true
   } catch { return $false }
+  finally { $client.Close() }
+}
+function Test-KathaCutReady {
+  return ((Test-PortReady 5173) -and (Test-PortReady 3001))
 }
 function Open-KathaCut {
   $chromeCandidates = @(
