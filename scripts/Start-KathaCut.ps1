@@ -6,12 +6,12 @@ $PidFile = Join-Path $StateRoot 'launcher.pid'
 $OutLog = Join-Path $StateRoot 'server.log'
 $ErrLog = Join-Path $StateRoot 'server-error.log'
 $InstallLog = Join-Path $StateRoot 'install.log'
-$Url = 'http://127.0.0.1:5173'
-$HealthUrl = 'http://127.0.0.1:3001/api/health'
+$Url = 'http://localhost:5173'
+$HealthUrl = 'http://localhost:3001/api/health'
 function Test-KathaCutReady {
   try {
-    $health = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 2
-    $page = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 2
+    $health = Invoke-RestMethod -Uri $HealthUrl -TimeoutSec 3
+    $page = Invoke-WebRequest -Uri $Url -UseBasicParsing -TimeoutSec 3
     return ($health.ok -eq $true -and $page.StatusCode -eq 200)
   } catch { return $false }
 }
