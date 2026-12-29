@@ -4,6 +4,7 @@ $StateRoot = Join-Path $env:LOCALAPPDATA 'KathaCutAIStudio'
 New-Item -ItemType Directory -Force -Path $StateRoot | Out-Null
 $PidFile = Join-Path $StateRoot 'launcher.pid'
 $OutLog = Join-Path $StateRoot 'server.log'
+$ErrLog = Join-Path $StateRoot 'server-error.log'
 $InstallLog = Join-Path $StateRoot 'install.log'
 $Url = 'http://127.0.0.1:5173'
 $HealthUrl = 'http://127.0.0.1:3001/api/health'
@@ -57,7 +58,7 @@ if (-not (Test-Path (Join-Path $AppRoot 'node_modules\vite'))) {
   } finally { Pop-Location }
 }
 Write-Host 'Starting KathaCut AI Studio...' -ForegroundColor Cyan
-$process = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','npm run dev:all' -WorkingDirectory $AppRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $OutLog
+$process = Start-Process -FilePath 'cmd.exe' -ArgumentList '/c','npm run dev:all' -WorkingDirectory $AppRoot -WindowStyle Hidden -PassThru -RedirectStandardOutput $OutLog -RedirectStandardError $ErrLog
 Set-Content -Path $PidFile -Value $process.Id -Encoding ASCII
 $ready = $false
 for ($i = 0; $i -lt 60; $i++) {
