@@ -6,6 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import os from 'os';
 import crypto from 'crypto';
+import ffmpegPath from 'ffmpeg-static';
 
 const app = express();
 const PORT = 3001;
@@ -144,7 +145,7 @@ app.post('/api/export/:jobId/finish', upload.single('audio'), (req, res) => {
 
   args.push('-movflags', '+faststart', outputPath);
 
-  const ff = spawn('ffmpeg', args);
+  const ff = spawn(ffmpegPath || 'ffmpeg', args);
   let stderr = '';
   ff.stderr.on('data', (d) => {
     stderr += d.toString();
